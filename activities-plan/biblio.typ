@@ -303,7 +303,7 @@
   let yr = _year(entry)
 
   if t == "article" {
-    let out = [#_dot(aut) #_sentence(_g(f, "title")). #emph(_g(f, "journal"))]
+    let out = [#_dot(aut) #_sentence(_g(f, "title")). #strong(_g(f, "journal"))]
     if _g(f, "publisher") != "" { out += [, #_g(f, "publisher")] }
     if _g(f, "address") != "" { out += [, #_g(f, "address")] }
     out += _vnp(f)
@@ -312,7 +312,7 @@
     out
 
   } else if t == "book" or t == "manual" or t == "techreport" or t == "booklet" {
-    let out = [#_dot(aut) #emph(_g(f, "title"))]
+    let out = [#_dot(aut) #strong(_g(f, "title"))]
     let ed = _edition(f)
     if ed != none { out += [. #ed] }
     if t == "book" {
@@ -331,7 +331,7 @@
     let out = [#_dot(aut) #_sentence(_g(f, "title")). In: ]
     if t == "inbook" { out += [#"______". ] }
     else if _g(f, "editor") != "" { out += [#_authors-bib(_g(f, "editor")) (Ed.). ] }
-    out += [#emph(_g(f, "booktitle"))]
+    out += [#strong(_g(f, "booktitle"))]
     let ed = _edition(f)
     if ed != none { out += [. #ed] }
     out += [. #_pub-addr(f)]
@@ -345,14 +345,14 @@
     let out = [#_dot(aut) #_sentence(_g(f, "title")). In: ]
     if _g(f, "organization") != "" { out += [#upper(_g(f, "organization")). ] }
     else if _g(f, "editor") != "" { out += [#_authors-bib(_g(f, "editor")) (Ed.). ] }
-    out += [#emph(_g(f, "booktitle")). #_pub-addr(f)]
+    out += [#strong(_g(f, "booktitle")). #_pub-addr(f)]
     if yr != "" { out += [, #yr] }
     if _g(f, "pages") != "" { out += [. p. #_endash(_g(f, "pages"))] }
     out += [.]
     out
 
   } else if t == "phdthesis" or t == "mastersthesis" {
-    let out = [#_dot(aut) #emph(_g(f, "title")).]
+    let out = [#_dot(aut) #strong(_g(f, "title")).]
     if _g(f, "pages") != "" { out += [ #_g(f, "pages") f.] }
     out += [ #_thesis-type(f, t)#_emdash#_g(f, "school")]
     if _g(f, "address") != "" { out += [, #_g(f, "address")] }
@@ -362,7 +362,7 @@
 
   } else if t == "proceedings" {
     let head = if _g(f, "editor") != "" { [#_authors-bib(_g(f, "editor")) (Ed.)] } else { upper(_g(f, "organization")) }
-    let out = [#head. #emph(_g(f, "title")). #_pub-addr(f)]
+    let out = [#head. #strong(_g(f, "title")). #_pub-addr(f)]
     if yr != "" { out += [, #yr] }
     if _g(f, "pages") != "" { out += [. #_g(f, "pages") p.] }
     out += [.]
@@ -370,7 +370,7 @@
 
   } else {
     // misc / default
-    let out = [#_dot(aut) #emph(_g(f, "title"))]
+    let out = [#_dot(aut) #strong(_g(f, "title"))]
     if _g(f, "howpublished") != "" { out += [. #_g(f, "howpublished")] }
     if yr != "" { out += [, #yr] }
     out += [.]
