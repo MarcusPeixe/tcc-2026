@@ -1,4 +1,4 @@
-#import "lib/lib.typ" as psg
+#import "activities-plan/lib.typ" as psg
 
 #show: psg.plan.with(
   logo: image("assets/each-logo.svg", width: 130pt),
