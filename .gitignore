@@ -2,3 +2,16 @@
 /.envrc
 
 *.pdf
+
+# ignore the target repo
+/data/qiskit-machine-learning/
+
+# virtualenv
+/bin/
+/include/
+/lib/
+/CACHEDIR.TAG
+/pyvenv.cfg
+
+
+./bin/ ./include/ ./lib/ ./CACHEDIR.TAG ./pyvenv.cfg

@@ -13,7 +13,11 @@
       in
       {
         devShells.default = pkgs.mkShell {
-          buildInputs = [ pkgs.typst ];
+          packages = with pkgs; [
+            typst
+            python3
+            virtualenv
+          ];
         };
       }
     );
