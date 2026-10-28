@@ -28,5 +28,6 @@ if __name__ == "__main__":
 
   for test in tests:
     print(test.name)
+    # print(ast.unparse(test))
   print(f"# of tests: {len(tests)}")
 

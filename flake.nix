@@ -16,7 +16,6 @@
           packages = with pkgs; [
             typst
             python3
-            virtualenv
           ];
         };
       }

@@ -15,9 +15,12 @@ jobs:
       - uses: typst-community/setup-typst@v5
 
       - name: Compile activities plan
-        run: typst compile documents/activities-plan.typ Marcus-Peixoto-Activities-Plan.pdf
+        run: typst compile documents/activities-plan/main.typ Marcus-Peixoto-Activities-Plan.pdf
+
+      - name: Compile monography
+        run: typst compile documents/monography/main.typ Marcus-Peixoto-Monography.pdf
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: Marcus-Peixoto-Activities-Plan.pdf
+          files: Marcus-Peixoto-Activities-Plan.pdf, Marcus-Peixoto-Monography.pdf
