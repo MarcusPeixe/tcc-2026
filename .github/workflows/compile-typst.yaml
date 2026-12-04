@@ -17,10 +17,10 @@ jobs:
       - name: Compile activities plan
         run: typst compile documents/activities-plan/main.typ Marcus-Peixoto-Activities-Plan.pdf
 
-      - name: Compile monography
-        run: typst compile documents/monography/main.typ Marcus-Peixoto-Monography.pdf
+      - name: Compile monograph
+        run: typst compile documents/monograph/main.typ Marcus-Peixoto-Monograph.pdf
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: Marcus-Peixoto-Activities-Plan.pdf, Marcus-Peixoto-Monography.pdf
+          files: Marcus-Peixoto-Activities-Plan.pdf, Marcus-Peixoto-Monograph.pdf
