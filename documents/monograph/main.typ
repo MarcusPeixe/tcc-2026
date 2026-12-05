@@ -77,7 +77,7 @@ A computação clássica sustenta grande parte da tecnologia atual, mas encontra
 
 Embora ferramentas como o Qiskit já sejam amplamente usadas, as boas práticas de Engenharia de Software para sistemas quânticos ainda estão em formação #ppgsi.cite("miranskyy2019software"). No teste de software clássico, normalmente basta executar uma função determinística e comparar o retorno com o valor esperado usando igualdade exata. Em programas quânticos, isso não funciona da mesma maneira: ao medir um circuito, a sobreposição é destruída e o resultado sai como uma sequência binária aleatória. Quando o circuito é executado várias vezes com um número finito de medições (_shots_), os resultados oscilam em torno de uma média ou distribuição esperada #ppgsi.cite("huang2019statistical"). Por isso, testar algoritmos quânticos exige comparações aproximadas por faixa de tolerância, testes estatísticos ou checagem de propriedades matemáticas.
 
-Este trabalho analisa na prática como os desenvolvedores de um _framework_ real lidam com esses desafios. O estudo de caso foi feito no repositório Qiskit Machine Learning #ppgsi.cite("qiskit_ml"), criado no ecossistema da IBM Quantum e mantido pela comunidade Qiskit. A pesquisa foi desenvolvida na @each da @usp, seguindo as normas da @abnt adotadas pelo curso de Sistemas de Informação.
+Este trabalho analisa na prática como os desenvolvedores de um _framework_ real lidam com esses desafios. O estudo de caso foi feito no repositório Qiskit Machine Learning #ppgsi.cite("qiskit_ml"), criado no ecossistema da IBM Quantum e mantido pela comunidade Qiskit.
 
 O objetivo geral do trabalho é entender como o Qiskit Machine Learning testa seu próprio código, verificando se e como as técnicas utilizadas avaliam aspectos quânticos como sobreposição, entrelaçamento e estocasticidade em testes unitários e de integração. Os objetivos específicos são:
 
@@ -86,7 +86,7 @@ O objetivo geral do trabalho é entender como o Qiskit Machine Learning testa se
 + Classificar e examinar os testes extraídos, separando testes unitários e de integração e observando como o modo de execução (exato ou por amostragem) afeta a forma de validar os resultados.
 + Avaliar criticamente se as técnicas encontradas são adequadas para código quântico e propor diretrizes práticas para desenvolvedores.
 
-Os capítulos seguintes estão organizados assim: o Capítulo 2 explica os conceitos básicos de computação quântica, @qml, testes quânticos e análise estática via @ast; o Capítulo 3 mostra a metodologia e a construção do analisador estático; o Capítulo 4 traz os números e padrões encontrados nos 80 arquivos de teste; o Capítulo 5 analisa os pontos fortes, as limitações e os erros reais achados nos testes; o Capítulo 6 reúne sete diretrizes práticas; e o Capítulo 7 apresenta as conclusões.
+Os capítulos seguintes estão organizados da seguinte maneira: o Capítulo 2 explica os conceitos básicos de computação quântica, @qml, testes quânticos e análise estática via @ast; o Capítulo 3 mostra a metodologia e a construção do analisador estático; o Capítulo 4 traz os números e padrões encontrados nos 80 arquivos de teste; o Capítulo 5 analisa os pontos fortes, as limitações e os erros reais achados nos testes; o Capítulo 6 reúne sete diretrizes práticas; e o Capítulo 7 apresenta as conclusões.
 
 = Fundamentação Teórica
 
@@ -96,7 +96,7 @@ Enquanto um bit clássico vale sempre $0$ ou $1$, o _qubit_ pode estar em uma co
 
 $ |psi chevron.r = alpha |0 chevron.r + beta |1 chevron.r, quad "onde" alpha, beta in CC "e" |alpha|^2 + |beta|^2 = 1 $
 
-Quando trabalhamos com $n$ _qubits_, o sistema passa a representar $2^n$ combinações simultaneamente. Ao aplicar portas lógicas quânticas sobre vários _qubits_ -- como uma porta Hadamard ($H$) seguida de uma porta controlada `CNOT` (`CX`) -- podemos criar um estado emaranhado, como o estado de Bell $|Phi^+ chevron.r$:
+Quando trabalhamos com $n$ _qubits_, o sistema passa a representar $2^n$ combinações simultaneamente. Ao aplicar portas lógicas quânticas sobre vários _qubits_ (como uma porta Hadamard ($H$) seguida de uma porta controlada `CNOT` (`CX`)) podemos criar um estado emaranhado, como o estado de Bell $|Phi^+ chevron.r$:
 
 $ |Phi^+ chevron.r = 1 / sqrt(2) (|00 chevron.r + |11 chevron.r) $
 
@@ -361,7 +361,7 @@ Nos testes que usam faixa de tolerância (166 chamadas aproximadas diretas mais 
 #ppgsi.table(
   caption: [Faixas de tolerância numérica encontradas na suíte de testes],
   source: ppgsi.myself,
-  columns: (2.6cm, 6.0cm, 3.2cm, 1fr),
+  columns: (2cm, 6.0cm, 3.2cm, 1fr),
   align: (left, left, left, left),
   header: ([Tolerância], [Exemplos de arquivos], [Modo de execução], [O que verifica]),
   ([`atol=0.0` a `1e-12`], [`test_estimator.py`, `test_compute_uncompute.py`, `test_sampler.py`], [Modo exato (`shots=None` / `precision=0`)], [Valores esperados, fidelidades e probabilidades exatas]),
@@ -457,30 +457,13 @@ Com base nos resultados da análise e nas recomendações da literatura #ppgsi.c
 + *Incluir testes controlados com modelos de ruído:* Manter ao menos um conjunto pequeno de testes com ruído simulado (`GenericBackendV2(noise_info=True)` ou `NoiseModel` do Qiskit Aer) para garantir que rotinas como `enforce_psd=True` e filtragem de _qubits_ auxiliares funcionem em condições reais.
 + *Manter testes de transpilação e explicar a origem dos valores esperados:* Repetir a estratégia de `test_postprocess_with_transpiled_layout` sempre que o código receber circuitos transpilados, e registrar nos comentários dos testes como os valores de referência fixos (`CASE_DATA`) foram calculados.
 
-O Quadro 2 resume essas sete diretrizes e o problema que cada uma ajuda a resolver.
-
-#ppgsi.frame(
-  caption: [Resumo das sete diretrizes propostas para testes de software quântico],
-  source: ppgsi.myself,
-  columns: (1.2cm, 4.3cm, 4.5cm, 4.5cm),
-  align: (center, left, left, left),
-  header: ([ID], [Diretriz], [Problema evitado], [Como aplicar]),
-  ([D1], [Separar exato de amostrado], [Misturar teste de contrato com teste estocástico], [Deixar explícito quando usar `shots=None` vs. _shots_ finitos]),
-  ([D2], [Tolerâncias ligadas a $N$], [Margens arbitrárias (`0.3`, `delta=0.1`) e erro `decimal=0.2`], [Calcular erro via $1\/sqrt(N)$ e usar `assert_allclose(atol=..., rtol=...)`]),
-  ([D3], [Testes estatísticos formais], [Falta total de validação de distribuições (0/80)], [Aplicar $chi^2$, TVD ou distância de Hellinger em histogramas]),
-  ([D4], [Checar entrelaçamento em mais bases], [Mistura clássica passar na base $Z$], [Medir em bases $X$/$Z$ ou calcular pureza com `partial_trace`]),
-  ([D5], [Oráculos melhores em QML], [Critério fraco (`score > 0.5`) em 6 pontos], [Checar queda da função de perda e comparação com _baseline_]),
-  ([D6], [Testes com ruído simulado], [Nenhuma simulação @nisq (0/80 arquivos)], [Usar `NoiseModel` / `noise_info=True` em testes específicos]),
-  ([D7], [Testar transpilação e rastrear oráculos], [Erros de _layout_ físico e números sem origem], [Forçar `initial_layout` alto e documentar valores fixos]),
-)
-
 = Conclusão
 
 Este trabalho investigou como o Qiskit Machine Learning testa programas híbridos clássico-quânticos usando análise estática baseada na @ast do Python. A criação de `src/analyze_tests.py` corrigiu as falhas dos protótipos iniciais e permitiu mapear todos os 80 arquivos e 803 asserções da suíte, dividindo-os entre testes unitários, de integração de componentes e de sistema.
 
 Os resultados mostram uma prática mista. Por um lado, a suíte possui bons testes estruturais, diferenciais e de invariantes físicos -- como o cálculo de _Concentratable Entanglement_, a correção @psd em _kernels_ e o teste de regressão de _layout_ após transpilação. Por outro lado, o projeto evita testar diretamente a aleatoriedade quântica: suas primitivas padrão (`QMLSampler` e `QMLEstimator`) rodam em modo determinístico exato e quase metade dos arquivos trava sementes aleatórias. Além disso, não há nenhum teste estatístico formal (0/80) nem simulação com ruído (0/80), e o uso de tolerâncias escolhidas sem critério estatístico gerou defeitos reais, como `delta=0.1` escondendo um desvio de `0.00573` e a passagem incorreta de `0.2` para o parâmetro `decimal` do NumPy.
 
-As principais limitações desta pesquisa são o foco exclusivo em análise estática -- sem rodar os testes ou aplicar injeção de falhas -- e o recorte em uma única versão (`3bdcce7`) de um único _framework_. Como trabalhos futuros, sugere-se: (i) usar testes de mutação com o QMutPy #ppgsi.cite("fortunato2022qmutpy") para medir quantos defeitos sobrevivem às tolerâncias atuais; (ii) aplicar o mesmo analisador @ast em outros _frameworks_, como PennyLane e Cirq, para comparar abordagens; e (iii) transformar as sete diretrizes propostas em regras automáticas de verificação estática para uso em integração contínua.
+As principais limitações desta pesquisa são o foco exclusivo em análise estática (sem rodar os testes ou aplicar injeção de falhas) e o recorte em uma única versão (`3bdcce7`) de um único _framework_. Como trabalhos futuros, sugere-se: (i) usar testes de mutação com o QMutPy #ppgsi.cite("fortunato2022qmutpy") para medir quantos defeitos sobrevivem às tolerâncias atuais; (ii) aplicar o mesmo analisador @ast em outros _frameworks_, como PennyLane e Cirq, para comparar abordagens; e (iii) transformar as sete diretrizes propostas em regras automáticas de verificação estática para uso em integração contínua.
 
 _Nota sobre o uso de Inteligência Artificial:_ Conforme registrado no plano de atividades, ferramentas de Inteligência Artificial generativa foram usadas como apoio para estruturar o analisador estático, revisar o texto e checar a formatação em Typst. Toda a coleta de dados no repositório, a análise técnica e a revisão final são de responsabilidade total do autor.
 
