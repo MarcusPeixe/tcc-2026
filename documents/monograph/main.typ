@@ -141,7 +141,7 @@ Essas cinco lacunas foram corrigidas na versão final do analisador:
 - *Verificações numéricas encapsuladas:* 23 checagens de tolerância escritas dentro de `assertTrue` ou `assertFalse` eram contadas como booleanas comuns e passaram a ser inspecionadas internamente.
 - *Contexto de execução e parametrização:* a nova versão também identifica casos parametrizados (@ddt), extrai tolerâncias numéricas e mapeia 30 indicadores ligados a simuladores, sementes e _shots_.
 
-Para resolver esses problemas, foi escrito o analisador completo `src/analyze_tests.py`, usando apenas bibliotecas nativas do Python. A Figura 1 mostra as cinco etapas do programa: leitura dos 80 arquivos, geração da @ast, percurso com `SuiteVisitor` sem contar funções aninhadas duas vezes, classificação das asserções com checagem de tolerâncias e exportação em JSON e Markdown.
+Para resolver esses problemas, foi escrito o analisador completo `src/analyze_tests.py`, usando apenas bibliotecas nativas do Python. O código-fonte integral do analisador, os protótipos iniciais e a configuração reprodutível em Nix para executar novamente a coleta estão disponíveis publicamente no repositório do projeto (#link("https://github.com/MarcusPeixe/tcc-2026")[https://github.com/MarcusPeixe/tcc-2026]). A Figura 1 mostra as cinco etapas do programa: leitura dos 80 arquivos, geração da @ast, percurso com `SuiteVisitor` sem contar funções aninhadas duas vezes, classificação das asserções com checagem de tolerâncias e exportação em JSON e Markdown.
 
 #ppgsi.figure(
   ppgsi.cetz.canvas({
@@ -465,6 +465,6 @@ Os resultados mostram uma prática mista. Por um lado, a suíte possui bons test
 
 As principais limitações desta pesquisa são o foco exclusivo em análise estática (sem rodar os testes ou aplicar injeção de falhas) e o recorte em uma única versão (`3bdcce7`) de um único _framework_. Como trabalhos futuros, sugere-se: (i) usar testes de mutação com o QMutPy #ppgsi.cite("fortunato2022qmutpy") para medir quantos defeitos sobrevivem às tolerâncias atuais; (ii) aplicar o mesmo analisador @ast em outros _frameworks_, como PennyLane e Cirq, para comparar abordagens; e (iii) transformar as sete diretrizes propostas em regras automáticas de verificação estática para uso em integração contínua.
 
-_Nota sobre o uso de Inteligência Artificial:_ Conforme registrado no plano de atividades, ferramentas de Inteligência Artificial generativa foram usadas como apoio para estruturar o analisador estático, revisar o texto e checar a formatação em Typst. Toda a coleta de dados no repositório, a análise técnica e a revisão final são de responsabilidade total do autor.
+_Nota sobre o uso de Inteligência Artificial:_ Conforme registrado no plano de atividades, ferramentas de Inteligência Artificial generativa foram usadas como apoio para estruturar o analisador estático, revisar o texto e checar a formatação em Typst. Parte da interpretação dos códigos também foi feita com a ajuda de IAs. Toda a coleta de dados no repositório, a análise técnica e a revisão final são de responsabilidade total do autor.
 
 #ppgsi.references()
