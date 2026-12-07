@@ -11,7 +11,7 @@ Este repositório reúne as ferramentas de análise estática em Python (`ast`),
 - `src/` — Analisadores estáticos baseados no módulo `ast` do Python:
   - `src/analyze_tests.py` — Analisador estático completo (5 dimensões: estrutura/DDT, asserções em 8 categorias, tolerâncias numéricas, funções auxiliares e indicadores quânticos/estatísticos).
   - `src/get-all-tests.py` e `src/get-all-asserts.py` — Protótipos iniciais utilizados na exploração preliminar.
-- `data/qiskit-machine-learning/` — Cópia do repositório alvo analisado (commit `3bdcce7`, tag `0.9.0-23-g3bdcce7`, contendo 80 arquivos em `test/`).
+- `data/qiskit-machine-learning/` — Cópia local do repositório alvo analisado (não incluída neste repositório; deve ser clonada manualmente no commit `3bdcce7`, tag `0.9.0-23-g3bdcce7`, contendo 80 arquivos em `test/`).
 - `documents/`:
   - `documents/activities-plan/main.typ` — Plano de Atividades (ACH2018).
   - `documents/monograph/main.typ` — Monografia em Typst (`classic-ppgsi`), com referências em `documents/monograph/referencias.bib`.
@@ -22,7 +22,16 @@ Este repositório reúne as ferramentas de análise estática em Python (`ast`),
 
 O projeto fornece um ambiente reprodutível via `flake.nix` (com `python3` e `typst`).
 
-### 1. Executar o analisador estático
+### 1. Obter o repositório analisado
+
+O diretório `data/qiskit-machine-learning` não acompanha este repositório e precisa ser criado manualmente antes de rodar os scripts de análise. Para reproduzir exatamente os números da monografia, clone o repositório e posicione no commit `3bdcce7`:
+
+```sh
+git clone https://github.com/qiskit-community/qiskit-machine-learning.git data/qiskit-machine-learning
+git -C data/qiskit-machine-learning checkout 3bdcce7
+```
+
+### 2. Executar o analisador estático
 
 Gerar o resumo em Markdown no terminal:
 
@@ -37,7 +46,7 @@ nix develop --command python3 src/analyze_tests.py --format json --output /tmp/q
 nix develop --command python3 src/analyze_tests.py --format markdown --output /tmp/qiskit-ml-analysis.md
 ```
 
-### 2. Compilar os documentos Typst
+### 3. Compilar os documentos Typst
 
 Compilar o Plano de Atividades:
 
